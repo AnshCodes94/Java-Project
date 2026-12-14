@@ -18,12 +18,10 @@ import com.mysql.cj.jdbc.MysqlDataSource;
 
 import java.sql.Connection;
 import java.sql.SQLException;
-import java.util.List;
-import java.util.Scanner;
+import java.util.*;
 
 public class App {
     static Scanner sc = new Scanner(System.in);
-
     // sab DAO objects ek hi connection use karte hain, main() mein bante hain
     static UserDao userDao;
     static SkillDao skillDao;
@@ -36,7 +34,6 @@ public class App {
     static GenericDao genericDao;
 
     static User me; // abhi logged-in user
-
     public static void main(String[] args) {
         MysqlDataSource ds = new MysqlDataSource();
         ds.setDatabaseName("SkillSync");
