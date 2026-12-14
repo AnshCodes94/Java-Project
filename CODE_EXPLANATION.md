@@ -285,7 +285,7 @@ public XxxDao(Connection connection) { this.connection = connection; }
 | `cancel(userId, requestId)` | `rpc_cancel_request` | sirf apni pending request cancel |
 
 ### `SessionDao`
-| Method | Kya karta | Kyun / detail |
+| Method | Kya karta | Kyun/detail |
 |---|---|---|
 | `schedule(userId, requestId, skillId, when)` | `rpc_schedule_session(?, ?, ?, ?)` | `when` = `yyyy-MM-dd HH:mm:ss` string; trigger link auto-banata hai |
 | `printForUser(userId)` | `v_session_details` | requester/receiver ko `Name (id N)` format mein chhapta hai — review mein id chunne ke liye |
