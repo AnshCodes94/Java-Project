@@ -33,7 +33,11 @@ public class RequestDao {
         List<ConnectionRequest> list = new ArrayList<>();
         try {
             PreparedStatement ps = connection.prepareStatement(
-                    "SELECT * FROM requests WHERE requester_id = ? OR receiver_id = ? ORDER BY request_id");
+                    "SELECT r.*, a.name AS requester_name, b.name AS receiver_name "
+                    + "FROM requests r "
+                    + "JOIN users a ON a.user_id = r.requester_id "
+                    + "JOIN users b ON b.user_id = r.receiver_id "
+                    + "WHERE r.requester_id = ? OR r.receiver_id = ? ORDER BY r.request_id");
             ps.setInt(1, userId);
             ps.setInt(2, userId);
             ResultSet rs = ps.executeQuery();
@@ -42,6 +46,8 @@ public class RequestDao {
                         rs.getInt("request_id"),
                         rs.getInt("requester_id"),
                         rs.getInt("receiver_id"),
+                        rs.getString("requester_name"),
+                        rs.getString("receiver_name"),
                         rs.getString("status"),
                         rs.getString("created_at")));
             }

@@ -4,16 +4,21 @@ public class ConnectionRequest {
     private int requestId;
     private int requesterId;
     private int receiverId;
+    private String requesterName;
+    private String receiverName;
     private String status;
     private String createdAt;
 
     public ConnectionRequest() {
     }
 
-    public ConnectionRequest(int requestId, int requesterId, int receiverId, String status, String createdAt) {
+    public ConnectionRequest(int requestId, int requesterId, int receiverId,
+            String requesterName, String receiverName, String status, String createdAt) {
         this.requestId = requestId;
         this.requesterId = requesterId;
         this.receiverId = receiverId;
+        this.requesterName = requesterName;
+        this.receiverName = receiverName;
         this.status = status;
         this.createdAt = createdAt;
     }
@@ -42,6 +47,22 @@ public class ConnectionRequest {
         this.receiverId = receiverId;
     }
 
+    public String getRequesterName() {
+        return requesterName;
+    }
+
+    public void setRequesterName(String requesterName) {
+        this.requesterName = requesterName;
+    }
+
+    public String getReceiverName() {
+        return receiverName;
+    }
+
+    public void setReceiverName(String receiverName) {
+        this.receiverName = receiverName;
+    }
+
     public String getStatus() {
         return status;
     }
@@ -59,8 +80,8 @@ public class ConnectionRequest {
     }
 
     public String toString() {
-        return "{requestId = " + requestId + ", requesterId = " + requesterId
-                + ", receiverId = " + receiverId + ", status = " + status
+        return "{requestId = " + requestId + ", from = " + requesterName
+                + ", to = " + receiverName + ", status = " + status
                 + ", createdAt = " + createdAt + "}";
     }
 }
