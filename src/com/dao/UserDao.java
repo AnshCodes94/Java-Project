@@ -107,7 +107,11 @@ public class UserDao {
                 System.out.println("Bio          : " + rs.getString("bio"));
                 System.out.println("Skill Level  : " + rs.getString("skill_level"));
                 System.out.println("Availability : " + rs.getString("availability"));
-                System.out.println("Avg Rating   : " + rs.getString("rating_avg"));
+                String rating = rs.getString("rating_avg");
+                if (rating == null) {
+                    rating = "No ratings yet";
+                }
+                System.out.println("Avg Rating   : " + rating);
                 System.out.println("Sessions Done: " + rs.getInt("sessions_completed"));
                 System.out.println("Can Teach    : " + rs.getString("teach_skills"));
                 System.out.println("Wants to Learn: " + rs.getString("learn_skills"));
@@ -127,9 +131,13 @@ public class UserDao {
             System.out.printf("%-5s %-20s %-22s %-13s %-7s %-25s %s%n",
                     "ID", "Name", "College", "Level", "Rating", "Teaches", "Wants to learn");
             while (rs.next()) {
+                String rating = rs.getString("rating_avg");
+                if (rating == null) {
+                    rating = "-";
+                }
                 System.out.printf("%-5d %-20s %-22s %-13s %-7s %-25s %s%n",
                         rs.getInt("user_id"), rs.getString("name"), rs.getString("college"),
-                        rs.getString("skill_level"), rs.getString("rating_avg"),
+                        rs.getString("skill_level"), rating,
                         rs.getString("teach_skills"), rs.getString("learn_skills"));
             }
         } catch (SQLException e) {
