@@ -23,21 +23,13 @@ public class GenericDao {
             int columnCount = metaData.getColumnCount();
 
             for (int i = 1; i <= columnCount; i++) {
-                System.out.printf("%-20s", metaData.getColumnName(i));
+                System.out.print(metaData.getColumnName(i) + " | ");
             }
             System.out.println();
 
             while (resultSet.next()) {
                 for (int i = 1; i <= columnCount; i++) {
-                    String data = resultSet.getString(i);
-                    if (data == null) {
-                        data = "NULL";
-                    }
-                    // lambi value cut karke .. lagate hain taaki columns seedhe rahein
-                    if (data.length() > 18) {
-                        data = data.substring(0, 17) + "..";
-                    }
-                    System.out.printf("%-20s", data);
+                    System.out.print(resultSet.getString(i) + " | ");
                 }
                 System.out.println();
             }
