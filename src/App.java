@@ -18,14 +18,24 @@ import com.mysql.cj.jdbc.MysqlDataSource;
 
 import java.sql.Connection;
 import java.sql.SQLException;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Scanner;
-import java.util.stream.Collectors;
 
 public class App {
     static Scanner sc = new Scanner(System.in);
+
+    // sab DAO objects ek hi connection use karte hain, main() mein bante hain
+    static UserDao userDao;
+    static SkillDao skillDao;
+    static RequestDao requestDao;
+    static SessionDao sessionDao;
+    static ReviewDao reviewDao;
+    static LearningPlanDao planDao;
+    static MessageDao messageDao;
+    static NotificationDao notificationDao;
+    static GenericDao genericDao;
+
+    static User me; // abhi logged-in user
 
     public static void main(String[] args) {
         MysqlDataSource ds = new MysqlDataSource();
@@ -35,15 +45,15 @@ public class App {
         ds.setUrl("jdbc:mysql://localhost:3306/SkillSync?useSSL=false&allowPublicKeyRetrieval=true");
 
         try (Connection connection = ds.getConnection()) {
-            UserDao userDao = new UserDao(connection);
-            SkillDao skillDao = new SkillDao(connection);
-            RequestDao requestDao = new RequestDao(connection);
-            SessionDao sessionDao = new SessionDao(connection);
-            ReviewDao reviewDao = new ReviewDao(connection);
-            LearningPlanDao planDao = new LearningPlanDao(connection);
-            MessageDao messageDao = new MessageDao(connection);
-            NotificationDao notificationDao = new NotificationDao(connection);
-            GenericDao genericDao = new GenericDao(connection);
+            userDao = new UserDao(connection);
+            skillDao = new SkillDao(connection);
+            requestDao = new RequestDao(connection);
+            sessionDao = new SessionDao(connection);
+            reviewDao = new ReviewDao(connection);
+            planDao = new LearningPlanDao(connection);
+            messageDao = new MessageDao(connection);
+            notificationDao = new NotificationDao(connection);
+            genericDao = new GenericDao(connection);
 
             System.out.println("==============================================");
             System.out.println("   SkillSync - Skill Exchange (Console App)   ");
@@ -58,14 +68,13 @@ public class App {
                 if (choice == 0) {
                     System.out.println("Bye!");
                     return;
-                } else if (choice == 2) {
-                    register(userDao);
                 } else if (choice == 1) {
-                    User me = login(userDao);
+                    login();
                     if (me != null) {
-                        mainMenu(me, userDao, skillDao, requestDao, sessionDao,
-                                reviewDao, planDao, messageDao, notificationDao, genericDao);
+                        menu();
                     }
+                } else if (choice == 2) {
+                    register();
                 } else {
                     System.out.println("Invalid choice.");
                 }
@@ -76,7 +85,7 @@ public class App {
         }
     }
 
-    static void register(UserDao userDao) {
+    static void register() {
         System.out.print("Name: ");
         String name = sc.nextLine().trim();
         System.out.print("Email: ");
@@ -93,23 +102,18 @@ public class App {
         }
     }
 
-    static User login(UserDao userDao) {
+    static void login() {
         System.out.print("Email: ");
         String email = sc.nextLine().trim();
-
-        User user = userDao.getByEmail(email);
-        if (user != null) {
-            System.out.println("Welcome, " + user.getName() + "!");
-            return user;
+        me = userDao.getByEmail(email);
+        if (me != null) {
+            System.out.println("Welcome, " + me.getName() + "!");
+        } else {
+            System.out.println("No account found with this email. Please register first.");
         }
-        System.out.println("No account found with this email. Please register first.");
-        return null;
     }
 
-    static void mainMenu(User me, UserDao userDao, SkillDao skillDao, RequestDao requestDao,
-                         SessionDao sessionDao, ReviewDao reviewDao, LearningPlanDao planDao,
-                         MessageDao messageDao, NotificationDao notificationDao, GenericDao genericDao) {
-        int myId = me.getUserId();
+    static void menu() {
         while (true) {
             System.out.println("\n---------- SkillSync Menu (" + me.getName() + ") ----------");
             System.out.println("1. My Profile            2. Update Profile");
@@ -125,244 +129,274 @@ public class App {
             int choice = readInt("Enter your choice: ");
 
             switch (choice) {
-                case 1:
-                    userDao.printProfile(myId);
-                    break;
-
-                case 2:
-                    updateProfile(me, userDao);
-                    break;
-
-                case 3:
-                    skillDao.printUserSkills(myId);
-                    break;
-
-                case 4: {
-                    System.out.print("Skill name: ");
-                    String skillName = sc.nextLine().trim();
-                    System.out.print("Type (teach / learn): ");
-                    String type = sc.nextLine().trim();
-                    if (skillDao.addSkill(myId, skillName, type)) {
-                        System.out.println("Skill added.");
-                    }
-                    break;
-                }
-
-                case 5: {
-                    skillDao.printUserSkills(myId);
-                    int userSkillId = readInt("Enter userSkillId to remove: ");
-                    if (skillDao.removeSkill(myId, userSkillId)) {
-                        System.out.println("Skill removed.");
-                    }
-                    break;
-                }
-
-                case 6:
-                    skillDao.printMatches(myId);
-                    skillDao.printMutualMatches(myId);
-                    break;
-
-                case 7:
-                    userDao.printAllUsers();
-                    break;
-
-                case 8: {
-                    int receiverId = readInt("Enter user id to connect with: ");
-                    if (requestDao.send(myId, receiverId)) {
-                        System.out.println("Request sent.");
-                    }
-                    break;
-                }
-
-                case 9: {
-                    List<ConnectionRequest> requests = requestDao.getForUser(myId);
-                    if (requests.isEmpty()) {
-                        System.out.println("No requests yet.");
-                        break;
-                    }
-                    System.out.printf("%-5s %-20s %-20s %-10s %s%n", "ID", "From", "To", "Status", "Date");
-                    for (ConnectionRequest r : requests) {
-                        User from = userDao.getById(r.getRequesterId());
-                        User to = userDao.getById(r.getReceiverId());
-                        System.out.printf("%-5d %-20s %-20s %-10s %s%n",
-                                r.getRequestId(), from.getName(), to.getName(), r.getStatus(), r.getCreatedAt());
-                    }
-                    List<ConnectionRequest> pendingForMe = requests.stream()
-                            .filter(r -> r.getReceiverId() == myId && r.getStatus().equals("pending"))
-                            .collect(Collectors.toList());
-                    System.out.println("Pending requests for you: "
-                            + pendingForMe.stream().map(r -> String.valueOf(r.getRequestId())).collect(Collectors.joining(", ")));
-                    int requestId = readInt("Enter request id to accept/reject/cancel (0 to skip): ");
-                    if (requestId != 0) {
-                        int action = readInt("1. Accept  2. Reject  3. Cancel : ");
-                        boolean ok = false;
-                        if (action == 1) ok = requestDao.respond(myId, requestId, true);
-                        else if (action == 2) ok = requestDao.respond(myId, requestId, false);
-                        else if (action == 3) ok = requestDao.cancel(myId, requestId);
-                        if (ok) System.out.println("Done.");
-                    }
-                    break;
-                }
-
-                case 10: {
-                    List<ConnectionRequest> accepted = requestDao.getForUser(myId).stream()
-                            .filter(r -> r.getStatus().equals("accepted"))
-                            .collect(Collectors.toList());
-                    if (accepted.isEmpty()) {
-                        System.out.println("You have no accepted connections yet.");
-                        break;
-                    }
-                    System.out.println("Accepted connections (request ids): "
-                            + accepted.stream().map(r -> String.valueOf(r.getRequestId())).collect(Collectors.joining(", ")));
-                    List<Skill> skills = skillDao.getAll();
-                    System.out.println("Skills: " + skills.stream()
-                            .map(s -> s.getSkillId() + "=" + s.getName()).collect(Collectors.joining(", ")));
-                    int requestId = readInt("Request id: ");
-                    int skillId = readInt("Skill id: ");
-                    System.out.print("Date and time (yyyy-MM-dd HH:mm): ");
-                    String when = sc.nextLine().trim();
-                    try {
-                        LocalDateTime.parse(when, DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"));
-                        if (sessionDao.schedule(myId, requestId, skillId, when + ":00")) {
-                            System.out.println("Session scheduled.");
-                        }
-                    } catch (Exception e) {
-                        System.out.println("Invalid date format. Use yyyy-MM-dd HH:mm, e.g. 2026-12-20 18:30");
-                    }
-                    break;
-                }
-
-                case 11: {
-                    sessionDao.printForUser(myId);
-                    int sessionId = readInt("Enter session id to complete/cancel (0 to skip): ");
-                    if (sessionId != 0) {
-                        int action = readInt("1. Complete  2. Cancel : ");
-                        boolean ok = false;
-                        if (action == 1) ok = sessionDao.complete(myId, sessionId);
-                        else if (action == 2) ok = sessionDao.cancel(myId, sessionId);
-                        if (ok) System.out.println("Done.");
-                    }
-                    break;
-                }
-
-                case 12: {
-                    sessionDao.printForUser(myId);
-                    int sessionId = readInt("Completed session id: ");
-                    int revieweeId = readInt("Reviewee user id (the other person): ");
-                    int rating = readInt("Rating (1-5): ");
-                    System.out.print("Review text: ");
-                    String text = sc.nextLine().trim();
-                    if (reviewDao.submit(myId, sessionId, revieweeId, rating, text)) {
-                        System.out.println("Review submitted.");
-                    }
-                    break;
-                }
-
-                case 13:
-                    reviewDao.printReceived(myId);
-                    break;
-
-                case 14: {
-                    LearningPlan plan = planDao.getPlan(myId);
-                    if (plan == null) {
-                        System.out.println("No learning plan yet. Add a milestone to create one.");
-                    } else {
-                        List<Milestone> milestones = planDao.getMilestones(plan.getPlanId());
-                        long done = milestones.stream().filter(Milestone::isDone).count();
-                        System.out.println("\nPlan: " + plan.getTitle() + "  (" + done + "/" + milestones.size() + " done)");
-                        milestones.forEach(m -> System.out.println(
-                                (m.isDone() ? "[x] " : "[ ] ") + m.getMilestoneId() + ". (step " + m.getStepNo() + ") " + m.getMilestoneText()));
-                    }
-                    int action = readInt("1. Add milestone  2. Toggle done  3. Remove milestone  0. Back : ");
-                    if (action == 1) {
-                        System.out.print("Milestone text: ");
-                        if (planDao.addMilestone(myId, sc.nextLine().trim())) System.out.println("Milestone added.");
-                    } else if (action == 2) {
-                        if (planDao.toggleMilestone(myId, readInt("Milestone id: "))) System.out.println("Toggled.");
-                    } else if (action == 3) {
-                        if (planDao.removeMilestone(myId, readInt("Milestone id: "))) System.out.println("Removed.");
-                    }
-                    break;
-                }
-
-                case 15: {
-                    int receiverId = readInt("Send message to user id: ");
-                    System.out.print("Message: ");
-                    String body = sc.nextLine();
-                    if (messageDao.send(myId, receiverId, body)) {
-                        System.out.println("Message sent.");
-                    }
-                    break;
-                }
-
-                case 16: {
-                    int otherId = readInt("Conversation with user id: ");
-                    User other = userDao.getById(otherId);
-                    if (other == null) {
-                        System.out.println("User not found.");
-                        break;
-                    }
-                    List<Message> messages = messageDao.getConversation(myId, otherId);
-                    if (messages.isEmpty()) System.out.println("No messages yet.");
-                    messages.forEach(m -> System.out.println("[" + m.getCreatedAt() + "] "
-                            + (m.getSenderId() == myId ? "Me" : other.getName()) + ": " + m.getBody()));
-                    break;
-                }
-
-                case 17: {
-                    List<Notification> notifications = notificationDao.getForUser(myId);
-                    long unread = notifications.stream().filter(n -> !n.isRead()).count();
-                    System.out.println("You have " + unread + " unread notification(s).");
-                    notifications.forEach(n -> System.out.println(
-                            (n.isRead() ? "[read] " : "[NEW]  ") + n.getCreatedAt() + " - " + n.getMessage()));
-                    System.out.print("Mark all as read? (y/n): ");
-                    if (sc.nextLine().trim().equalsIgnoreCase("y")) {
-                        notificationDao.markAllRead(myId);
-                        System.out.println("All marked read.");
-                    }
-                    break;
-                }
-
-                case 18:
-                    userDao.printLeaderboard();
-                    break;
-
-                case 19:
-                    System.out.print("Enter table name: ");
-                    genericDao.showTable(sc.nextLine().trim());
-                    break;
-
+                case 1: userDao.printProfile(me.getUserId()); break;
+                case 2: updateProfile(); break;
+                case 3: skillDao.printUserSkills(me.getUserId()); break;
+                case 4: addSkill(); break;
+                case 5: removeSkill(); break;
+                case 6: findMatches(); break;
+                case 7: userDao.printAllUsers(); break;
+                case 8: sendRequest(); break;
+                case 9: myRequests(); break;
+                case 10: scheduleSession(); break;
+                case 11: mySessions(); break;
+                case 12: submitReview(); break;
+                case 13: reviewDao.printReceived(me.getUserId()); break;
+                case 14: learningPlan(); break;
+                case 15: sendMessage(); break;
+                case 16: conversation(); break;
+                case 17: notifications(); break;
+                case 18: userDao.printLeaderboard(); break;
+                case 19: showTable(); break;
                 case 0:
                     System.out.println("Logged out.");
+                    me = null;
                     return;
-
-                default:
-                    System.out.println("Invalid choice.");
+                default: System.out.println("Invalid choice.");
             }
         }
     }
 
-    static void updateProfile(User me, UserDao userDao) {
+    static void updateProfile() {
         System.out.println("Fields: name, college, bio, skill_level, availability");
         System.out.print("Which field to update: ");
         String field = sc.nextLine().trim();
         System.out.print("New value: ");
         String value = sc.nextLine().trim();
-        switch (field) {
-            case "name": me.setName(value); break;
-            case "college": me.setCollege(value); break;
-            case "bio": me.setBio(value); break;
-            case "skill_level": me.setSkillLevel(value); break;
-            case "availability": me.setAvailability(value); break;
-            default:
-                System.out.println("Invalid field!");
-                return;
+
+        if (field.equals("name")) {
+            me.setName(value);
+        } else if (field.equals("college")) {
+            me.setCollege(value);
+        } else if (field.equals("bio")) {
+            me.setBio(value);
+        } else if (field.equals("skill_level")) {
+            me.setSkillLevel(value);
+        } else if (field.equals("availability")) {
+            me.setAvailability(value);
+        } else {
+            System.out.println("Invalid field!");
+            return;
         }
+
         if (userDao.update(me)) {
             System.out.println("Profile updated.");
         } else {
-            System.out.println("Update failed (skill_level must be Beginner/Intermediate/Advanced, availability must be Flexible/Weekday evenings/Weekends).");
+            System.out.println("Update failed. skill_level must be Beginner/Intermediate/Advanced and availability must be Flexible/Weekday evenings/Weekends.");
         }
+    }
+
+    static void addSkill() {
+        System.out.print("Skill name: ");
+        String skillName = sc.nextLine().trim();
+        System.out.print("Type (teach / learn): ");
+        String type = sc.nextLine().trim();
+        if (skillDao.addSkill(me.getUserId(), skillName, type)) {
+            System.out.println("Skill added.");
+        }
+    }
+
+    static void removeSkill() {
+        skillDao.printUserSkills(me.getUserId());
+        int userSkillId = readInt("Enter userSkillId to remove: ");
+        if (skillDao.removeSkill(me.getUserId(), userSkillId)) {
+            System.out.println("Skill removed.");
+        }
+    }
+
+    static void findMatches() {
+        skillDao.printMatches(me.getUserId());
+        skillDao.printMutualMatches(me.getUserId());
+    }
+
+    static void sendRequest() {
+        int receiverId = readInt("Enter user id to connect with: ");
+        if (requestDao.send(me.getUserId(), receiverId)) {
+            System.out.println("Request sent.");
+        }
+    }
+
+    static void myRequests() {
+        List<ConnectionRequest> requests = requestDao.getForUser(me.getUserId());
+        if (requests.isEmpty()) {
+            System.out.println("No requests yet.");
+            return;
+        }
+
+        System.out.printf("%-5s %-12s %-12s %-10s %s%n", "ID", "From(id)", "To(id)", "Status", "Date");
+        for (ConnectionRequest r : requests) {
+            System.out.printf("%-5d %-12d %-12d %-10s %s%n",
+                    r.getRequestId(), r.getRequesterId(), r.getReceiverId(), r.getStatus(), r.getCreatedAt());
+        }
+
+        System.out.print("Pending requests for you: ");
+        for (ConnectionRequest r : requests) {
+            if (r.getReceiverId() == me.getUserId() && r.getStatus().equals("pending")) {
+                System.out.print(r.getRequestId() + " ");
+            }
+        }
+        System.out.println();
+
+        int requestId = readInt("Enter request id to accept/reject/cancel (0 to skip): ");
+        if (requestId == 0) {
+            return;
+        }
+        int action = readInt("1. Accept  2. Reject  3. Cancel : ");
+        boolean ok = false;
+        if (action == 1) {
+            ok = requestDao.respond(me.getUserId(), requestId, true);
+        } else if (action == 2) {
+            ok = requestDao.respond(me.getUserId(), requestId, false);
+        } else if (action == 3) {
+            ok = requestDao.cancel(me.getUserId(), requestId);
+        }
+        if (ok) {
+            System.out.println("Done.");
+        }
+    }
+
+    static void scheduleSession() {
+        List<ConnectionRequest> requests = requestDao.getForUser(me.getUserId());
+        System.out.print("Your accepted connections (request ids): ");
+        for (ConnectionRequest r : requests) {
+            if (r.getStatus().equals("accepted")) {
+                System.out.print(r.getRequestId() + " ");
+            }
+        }
+        System.out.println();
+
+        List<Skill> skills = skillDao.getAll();
+        System.out.println("Skills:");
+        // Stream API: har skill pe print
+        skills.forEach(s -> System.out.println("  " + s.getSkillId() + " = " + s.getName()));
+
+        int requestId = readInt("Request id: ");
+        int skillId = readInt("Skill id: ");
+        System.out.print("Date (yyyy-MM-dd): ");
+        String date = sc.nextLine().trim();
+        System.out.print("Time (HH:mm): ");
+        String time = sc.nextLine().trim();
+
+        if (sessionDao.schedule(me.getUserId(), requestId, skillId, date + " " + time + ":00")) {
+            System.out.println("Session scheduled.");
+        }
+    }
+
+    static void mySessions() {
+        sessionDao.printForUser(me.getUserId());
+        int sessionId = readInt("Enter session id to complete/cancel (0 to skip): ");
+        if (sessionId == 0) {
+            return;
+        }
+        int action = readInt("1. Complete  2. Cancel : ");
+        boolean ok = false;
+        if (action == 1) {
+            ok = sessionDao.complete(me.getUserId(), sessionId);
+        } else if (action == 2) {
+            ok = sessionDao.cancel(me.getUserId(), sessionId);
+        }
+        if (ok) {
+            System.out.println("Done.");
+        }
+    }
+
+    static void submitReview() {
+        sessionDao.printForUser(me.getUserId());
+        int sessionId = readInt("Completed session id: ");
+        int revieweeId = readInt("Reviewee user id (the other person): ");
+        int rating = readInt("Rating (1-5): ");
+        System.out.print("Review text: ");
+        String text = sc.nextLine().trim();
+        if (reviewDao.submit(me.getUserId(), sessionId, revieweeId, rating, text)) {
+            System.out.println("Review submitted.");
+        }
+    }
+
+    static void learningPlan() {
+        LearningPlan plan = planDao.getPlan(me.getUserId());
+        if (plan == null) {
+            System.out.println("No learning plan yet. Add a milestone to create one.");
+        } else {
+            List<Milestone> milestones = planDao.getMilestones(plan.getPlanId());
+            // Stream API: done milestones filter karke count
+            long done = milestones.stream().filter(Milestone::isDone).count();
+            System.out.println("\nPlan: " + plan.getTitle() + "  (" + done + "/" + milestones.size() + " done)");
+            for (Milestone m : milestones) {
+                String box = "[ ] ";
+                if (m.isDone()) {
+                    box = "[x] ";
+                }
+                System.out.println(box + m.getMilestoneId() + ". (step " + m.getStepNo() + ") " + m.getMilestoneText());
+            }
+        }
+
+        int action = readInt("1. Add milestone  2. Toggle done  3. Remove milestone  0. Back : ");
+        if (action == 1) {
+            System.out.print("Milestone text: ");
+            String text = sc.nextLine().trim();
+            if (planDao.addMilestone(me.getUserId(), text)) {
+                System.out.println("Milestone added.");
+            }
+        } else if (action == 2) {
+            int milestoneId = readInt("Milestone id: ");
+            if (planDao.toggleMilestone(me.getUserId(), milestoneId)) {
+                System.out.println("Toggled.");
+            }
+        } else if (action == 3) {
+            int milestoneId = readInt("Milestone id: ");
+            if (planDao.removeMilestone(me.getUserId(), milestoneId)) {
+                System.out.println("Removed.");
+            }
+        }
+    }
+
+    static void sendMessage() {
+        int receiverId = readInt("Send message to user id: ");
+        System.out.print("Message: ");
+        String body = sc.nextLine();
+        if (messageDao.send(me.getUserId(), receiverId, body)) {
+            System.out.println("Message sent.");
+        }
+    }
+
+    static void conversation() {
+        int otherId = readInt("Conversation with user id: ");
+        User other = userDao.getById(otherId);
+        if (other == null) {
+            System.out.println("User not found.");
+            return;
+        }
+        List<Message> messages = messageDao.getConversation(me.getUserId(), otherId);
+        if (messages.isEmpty()) {
+            System.out.println("No messages yet.");
+        }
+        for (Message m : messages) {
+            String sender = "Me";
+            if (m.getSenderId() != me.getUserId()) {
+                sender = other.getName();
+            }
+            System.out.println("[" + m.getCreatedAt() + "] " + sender + ": " + m.getBody());
+        }
+    }
+
+    static void notifications() {
+        List<Notification> list = notificationDao.getForUser(me.getUserId());
+        // Stream API: unread notifications filter karke count
+        long unread = list.stream().filter(n -> !n.isRead()).count();
+        System.out.println("You have " + unread + " unread notification(s).");
+        // Stream API: har notification pe print
+        list.forEach(n -> System.out.println((n.isRead() ? "[read] " : "[NEW]  ")
+                + n.getCreatedAt() + " - " + n.getMessage()));
+        System.out.print("Mark all as read? (y/n): ");
+        if (sc.nextLine().trim().equalsIgnoreCase("y")) {
+            notificationDao.markAllRead(me.getUserId());
+            System.out.println("All marked read.");
+        }
+    }
+
+    static void showTable() {
+        System.out.print("Enter table name: ");
+        genericDao.showTable(sc.nextLine().trim());
     }
 
     static int readInt(String prompt) {
