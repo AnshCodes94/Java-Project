@@ -1,141 +1,156 @@
 package com.dao;
 
-import com.config.DatabaseConfig;
 import com.model.User;
-
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.util.ArrayList;
-import java.util.List;
 
-public class UserDao extends BaseDao {
+public class UserDao {
+    private final Connection connection;
 
-    public record AuthRecord(int userId, String passwordHash) {
+    public UserDao(Connection connection) {
+        this.connection = connection;
     }
 
-    public List<User> findAllProfiles(boolean includeEmail) {
-        String sql = includeEmail
-                ? "SELECT v.user_id, v.name, u.email, v.college, v.bio, v.skill_level, v.availability, "
-                  + "v.rating_avg, v.sessions_completed, v.teach_skills, v.learn_skills "
-                  + "FROM v_user_profiles v JOIN users u ON u.user_id = v.user_id ORDER BY v.user_id"
-                : "SELECT user_id, name, NULL AS email, college, bio, skill_level, availability, "
-                  + "rating_avg, sessions_completed, teach_skills, learn_skills "
-                  + "FROM v_user_profiles ORDER BY user_id";
-
-        List<User> list = new ArrayList<>();
-        try (Connection conn = DatabaseConfig.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
-                list.add(mapUser(rs));
-            }
-            return list;
-        } catch (SQLException e) {
-            throw mapSqlException("Failed to fetch users", e);
-        }
-    }
-
-    public User findProfileById(int userId, boolean includeEmail) {
-        String sql = includeEmail
-                ? "SELECT v.user_id, v.name, u.email, v.college, v.bio, v.skill_level, v.availability, "
-                  + "v.rating_avg, v.sessions_completed, v.teach_skills, v.learn_skills "
-                  + "FROM v_user_profiles v JOIN users u ON u.user_id = v.user_id WHERE v.user_id = ?"
-                : "SELECT user_id, name, NULL AS email, college, bio, skill_level, availability, "
-                  + "rating_avg, sessions_completed, teach_skills, learn_skills "
-                  + "FROM v_user_profiles WHERE user_id = ?";
-
-        try (Connection conn = DatabaseConfig.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setInt(1, userId);
-            try (ResultSet rs = ps.executeQuery()) {
-                return rs.next() ? mapUser(rs) : null;
-            }
-        } catch (SQLException e) {
-            throw mapSqlException("Failed to fetch user profile", e);
-        }
-    }
-
-    public AuthRecord findAuthByEmail(String email) {
-        String sql = "SELECT user_id, password_hash FROM users WHERE LOWER(email) = LOWER(TRIM(?)) LIMIT 1";
-        try (Connection conn = DatabaseConfig.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, email);
-            try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
-                    return new AuthRecord(rs.getInt("user_id"), rs.getString("password_hash"));
-                }
-                return null;
-            }
-        } catch (SQLException e) {
-            throw mapSqlException("Failed to look up user by email", e);
-        }
-    }
-
-    public boolean existsByEmail(String email) {
-        String sql = "SELECT 1 FROM users WHERE LOWER(email) = LOWER(TRIM(?)) LIMIT 1";
-        try (Connection conn = DatabaseConfig.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, email);
-            try (ResultSet rs = ps.executeQuery()) {
-                return rs.next();
-            }
-        } catch (SQLException e) {
-            throw mapSqlException("Failed to check email availability", e);
-        }
-    }
-
-    public int createUser(String name, String email, String passwordHash, String college) {
-        String sql = "INSERT INTO users (name, email, password_hash, college) VALUES (?, ?, ?, ?)";
-        try (Connection conn = DatabaseConfig.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-            ps.setString(1, name);
-            ps.setString(2, email);
-            ps.setString(3, passwordHash);
-            ps.setString(4, college);
-            ps.executeUpdate();
-            try (ResultSet keys = ps.getGeneratedKeys()) {
-                if (keys.next()) {
-                    return keys.getInt(1);
-                }
-            }
-            throw new SQLException("User creation did not return generated ID.");
-        } catch (SQLException e) {
-            throw mapSqlException("Failed to create user", e);
-        }
-    }
-
-    public boolean updateUser(int userId, String name, String bio, String college, String skillLevel, String availability) {
-        String sql = "UPDATE users SET name = ?, bio = ?, college = ?, skill_level = ?, availability = ? WHERE user_id = ?";
-        try (Connection conn = DatabaseConfig.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, name);
-            ps.setString(2, bio);
-            ps.setString(3, college);
-            ps.setString(4, skillLevel);
-            ps.setString(5, availability);
-            ps.setInt(6, userId);
-            return ps.executeUpdate() > 0;
-        } catch (SQLException e) {
-            throw mapSqlException("Failed to update profile", e);
-        }
-    }
-
-    private User mapUser(ResultSet rs) throws SQLException {
+    private User mapRow(ResultSet rs) throws SQLException {
         return new User(
                 rs.getInt("user_id"),
                 rs.getString("name"),
                 rs.getString("email"),
-                getStringOrEmpty(rs, "college"),
-                getStringOrEmpty(rs, "bio"),
+                rs.getString("password_hash"),
+                rs.getString("college"),
+                rs.getString("bio"),
                 rs.getString("skill_level"),
-                rs.getString("availability"),
-                getNullableDouble(rs, "rating_avg"),
-                rs.getInt("sessions_completed"),
-                getStringOrEmpty(rs, "teach_skills"),
-                getStringOrEmpty(rs, "learn_skills")
-        );
+                rs.getString("availability"));
+    }
+
+    public User getByEmail(String email) {
+        try {
+            PreparedStatement ps = connection.prepareStatement("SELECT * FROM users WHERE email = ?");
+            ps.setString(1, email);
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                return mapRow(rs);
+            }
+        } catch (SQLException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+        return null;
+    }
+
+    public User getById(int userId) {
+        try {
+            PreparedStatement ps = connection.prepareStatement("SELECT * FROM users WHERE user_id = ?");
+            ps.setInt(1, userId);
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                return mapRow(rs);
+            }
+        } catch (SQLException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+        return null;
+    }
+
+    public User add(User user) {
+        try {
+            PreparedStatement ps = connection.prepareStatement(
+                    "INSERT INTO users (name, email, password_hash, college, bio, skill_level, availability) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                    Statement.RETURN_GENERATED_KEYS);
+            ps.setString(1, user.getName());
+            ps.setString(2, user.getEmail());
+            ps.setString(3, user.getPasswordHash());
+            ps.setString(4, user.getCollege());
+            ps.setString(5, user.getBio());
+            ps.setString(6, user.getSkillLevel());
+            ps.setString(7, user.getAvailability());
+            int rows = ps.executeUpdate();
+            if (rows == 1) {
+                ResultSet keys = ps.getGeneratedKeys();
+                if (keys.next()) {
+                    user.setUserId(keys.getInt(1));
+                }
+                return user;
+            }
+        } catch (SQLException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+        return null;
+    }
+
+    public boolean update(User user) {
+        try {
+            PreparedStatement ps = connection.prepareStatement(
+                    "UPDATE users SET name = ?, college = ?, bio = ?, skill_level = ?, availability = ? WHERE user_id = ?");
+            ps.setString(1, user.getName());
+            ps.setString(2, user.getCollege());
+            ps.setString(3, user.getBio());
+            ps.setString(4, user.getSkillLevel());
+            ps.setString(5, user.getAvailability());
+            ps.setInt(6, user.getUserId());
+            return ps.executeUpdate() == 1;
+        } catch (SQLException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+        return false;
+    }
+
+    public void printProfile(int userId) {
+        try {
+            PreparedStatement ps = connection.prepareStatement("SELECT * FROM v_user_profiles WHERE user_id = ?");
+            ps.setInt(1, userId);
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                System.out.println("\n----- My Profile -----");
+                System.out.println("Name         : " + rs.getString("name"));
+                System.out.println("College      : " + rs.getString("college"));
+                System.out.println("Bio          : " + rs.getString("bio"));
+                System.out.println("Skill Level  : " + rs.getString("skill_level"));
+                System.out.println("Availability : " + rs.getString("availability"));
+                System.out.println("Avg Rating   : " + rs.getString("rating_avg"));
+                System.out.println("Sessions Done: " + rs.getInt("sessions_completed"));
+                System.out.println("Can Teach    : " + rs.getString("teach_skills"));
+                System.out.println("Wants to Learn: " + rs.getString("learn_skills"));
+            } else {
+                System.out.println("Profile not found.");
+            }
+        } catch (SQLException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+    }
+
+    public void printAllUsers() {
+        try {
+            Statement st = connection.createStatement();
+            ResultSet rs = st.executeQuery(
+                    "SELECT user_id, name, college, skill_level, rating_avg, teach_skills, learn_skills FROM v_user_profiles ORDER BY user_id");
+            System.out.printf("%-5s %-20s %-22s %-13s %-7s %-25s %s%n",
+                    "ID", "Name", "College", "Level", "Rating", "Teaches", "Wants to learn");
+            while (rs.next()) {
+                System.out.printf("%-5d %-20s %-22s %-13s %-7s %-25s %s%n",
+                        rs.getInt("user_id"), rs.getString("name"), rs.getString("college"),
+                        rs.getString("skill_level"), rs.getString("rating_avg"),
+                        rs.getString("teach_skills"), rs.getString("learn_skills"));
+            }
+        } catch (SQLException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+    }
+
+    public void printLeaderboard() {
+        try {
+            Statement st = connection.createStatement();
+            ResultSet rs = st.executeQuery("SELECT * FROM v_leaderboard ORDER BY rank_no");
+            System.out.printf("%-6s %-20s %-22s %-8s %s%n", "Rank", "Name", "College", "Rating", "Sessions Completed");
+            while (rs.next()) {
+                System.out.printf("%-6d %-20s %-22s %-8s %d%n",
+                        rs.getInt("rank_no"), rs.getString("name"), rs.getString("college"),
+                        rs.getString("rating_avg"), rs.getInt("sessions_completed"));
+            }
+        } catch (SQLException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
     }
 }

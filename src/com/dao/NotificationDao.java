@@ -1,8 +1,6 @@
 package com.dao;
 
-import com.config.DatabaseConfig;
 import com.model.Notification;
-
 import java.sql.CallableStatement;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -11,48 +9,41 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
-public class NotificationDao extends BaseDao {
+public class NotificationDao {
+    private final Connection connection;
 
-    public List<Notification> findNotifications(int userId, boolean unreadOnly) {
-        String sql = unreadOnly
-                ? "SELECT notification_id, user_id, message, link, is_read, created_at "
-                  + "FROM notifications WHERE user_id = ? AND is_read = FALSE ORDER BY created_at DESC LIMIT 15"
-                : "SELECT notification_id, user_id, message, link, is_read, created_at "
-                  + "FROM notifications WHERE user_id = ? ORDER BY created_at DESC LIMIT 15";
-        List<Notification> list = new ArrayList<>();
-        try (Connection conn = DatabaseConfig.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setInt(1, userId);
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    list.add(mapNotification(rs));
-                }
-            }
-            return list;
-        } catch (SQLException e) {
-            throw mapSqlException("Failed to fetch notifications", e);
-        }
+    public NotificationDao(Connection connection) {
+        this.connection = connection;
     }
 
-    public void markAllRead(int userId) {
-        String sql = "{CALL rpc_mark_notifications_read(?)}";
-        try (Connection conn = DatabaseConfig.getConnection();
-             CallableStatement cs = conn.prepareCall(sql)) {
+    public List<Notification> getForUser(int userId) {
+        List<Notification> list = new ArrayList<>();
+        try {
+            PreparedStatement ps = connection.prepareStatement(
+                    "SELECT * FROM notifications WHERE user_id = ? ORDER BY notification_id DESC");
+            ps.setInt(1, userId);
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                list.add(new Notification(
+                        rs.getInt("notification_id"), rs.getInt("user_id"),
+                        rs.getString("message"), rs.getString("link"),
+                        rs.getBoolean("is_read"), rs.getString("created_at")));
+            }
+        } catch (SQLException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+        return list;
+    }
+
+    public boolean markAllRead(int userId) {
+        try {
+            CallableStatement cs = connection.prepareCall("{call rpc_mark_notifications_read(?)}");
             cs.setInt(1, userId);
             cs.execute();
+            return true;
         } catch (SQLException e) {
-            throw mapSqlException("Failed to mark notifications read", e);
+            System.out.println("Error: " + e.getMessage());
         }
-    }
-
-    private Notification mapNotification(ResultSet rs) throws SQLException {
-        return new Notification(
-                rs.getInt("notification_id"),
-                rs.getInt("user_id"),
-                rs.getString("message"),
-                rs.getString("link"),
-                rs.getBoolean("is_read"),
-                getTimestampIso(rs, "created_at")
-        );
+        return false;
     }
 }

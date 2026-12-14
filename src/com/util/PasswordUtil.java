@@ -11,13 +11,7 @@ public class PasswordUtil {
     private static final int KEY_LENGTH = 256;
     private static final SecureRandom RANDOM = new SecureRandom();
 
-    private PasswordUtil() {
-    }
-
     public static String hash(String password) {
-        if (password == null || password.isEmpty()) {
-            throw new ValidationException("Password is required.");
-        }
         byte[] salt = new byte[16];
         RANDOM.nextBytes(salt);
         byte[] derived = pbkdf2(password.toCharArray(), salt);
