@@ -22,14 +22,34 @@ public class GenericDao {
             ResultSetMetaData metaData = resultSet.getMetaData();
             int columnCount = metaData.getColumnCount();
 
-            for (int i = 1; i <= columnCount; i++) {
-                System.out.print(metaData.getColumnName(i) + " | ");
+            // loop 1: rows padho aur har column ki sabse lambi value naapo
+            List<String[]> rows = new ArrayList<>();
+            int[] width = new int[columnCount];
+            for (int i = 0; i < columnCount; i++) {
+                width[i] = metaData.getColumnName(i + 1).length();
+            }
+            while (resultSet.next()) {
+                String[] row = new String[columnCount];
+                for (int i = 0; i < columnCount; i++) {
+                    row[i] = resultSet.getString(i + 1);
+                    if (row[i] == null) {
+                        row[i] = "NULL";
+                    }
+                    width[i] = Math.max(width[i], row[i].length());
+                }
+                rows.add(row);
+            }
+
+            // loop 2: header print (har column apni width + 2 space mein)
+            for (int i = 0; i < columnCount; i++) {
+                System.out.printf("%-" + (width[i] + 2) + "s", metaData.getColumnName(i + 1));
             }
             System.out.println();
 
-            while (resultSet.next()) {
-                for (int i = 1; i <= columnCount; i++) {
-                    System.out.print(resultSet.getString(i) + " | ");
+            // loop 3: har row print, same width se
+            for (String[] row : rows) {
+                for (int i = 0; i < columnCount; i++) {
+                    System.out.printf("%-" + (width[i] + 2) + "s", row[i]);
                 }
                 System.out.println();
             }
