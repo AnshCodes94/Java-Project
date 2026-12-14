@@ -62,6 +62,7 @@ public class App {
             while (true) {
                 System.out.println("\n1. Login");
                 System.out.println("2. Register");
+                System.out.println("3. Demo User (Aarav Sharma)");
                 System.out.println("0. Exit");
                 int choice = readInt("Enter your choice: ");
 
@@ -75,6 +76,14 @@ public class App {
                     }
                 } else if (choice == 2) {
                     register();
+                } else if (choice == 3) {
+                    me = userDao.getByEmail("aarav@chitkara.edu.in");
+                    if (me != null) {
+                        System.out.println("Welcome, " + me.getName() + "! (demo login)");
+                        menu();
+                    } else {
+                        System.out.println("Demo user not found. Is the SkillSync database loaded?");
+                    }
                 } else {
                     System.out.println("Invalid choice.");
                 }
