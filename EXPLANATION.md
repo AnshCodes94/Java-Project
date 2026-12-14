@@ -268,7 +268,7 @@ null/false return karta hai, menu chalta rehta hai.
 ## 7. Practical Demo Script (order mein dikhao)
 
 1. `run.bat` chalao → menu aayega.
-2. Login: `diya@example.com` (seed user, email-only).
+2. Login: `diya@chitkara.edu.in` (seed user, email-only).
 3. **1. My Profile** → view se rating/skills dikhte hain.
 4. **6. Find Matches** → Diya↔Aarav (HTML), Diya↔Kabir (SQL).
 5. **11. My Sessions** → session 1 complete karo.

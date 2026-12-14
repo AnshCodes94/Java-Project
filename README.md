@@ -212,13 +212,13 @@ java -cp "bin;lib/*" App
 ### Demo accounts (seed data, email-only login)
 | Email | Name |
 |---|---|
-| `aarav@example.com` | Aarav Sharma (teaches HTML/CSS, 5.0 rating) |
-| `diya@example.com` | Diya Verma (learning HTML/SQL, has a plan) |
-| `kabir@example.com` | Kabir Singh (teaches Python/SQL) |
-| `meera@example.com` | Meera Kapoor (teaches Graphic Design) |
+| `aarav@chitkara.edu.in` | Aarav Sharma (teaches HTML/CSS, 5.0 rating) |
+| `diya@chitkara.edu.in` | Diya Verma (learning HTML/SQL, has a plan) |
+| `kabir@chitkara.edu.in` | Kabir Singh (teaches Python/SQL) |
+| `meera@chitkara.edu.in` | Meera Kapoor (teaches Graphic Design) |
 
 ### Suggested demo flow
-1. Login as `diya@example.com` → My Profile → Find Matches (Diya ↔ Aarav for HTML).
+1. Login as `diya@chitkara.edu.in` → My Profile → Find Matches (Diya ↔ Aarav for HTML).
 2. My Sessions → complete session 1 → Submit Review for Aarav (rating 5).
 3. Send Message to user 1 → View Conversation.
 4. Notifications (auto-created by triggers) → mark read.
