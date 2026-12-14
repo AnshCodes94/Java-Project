@@ -129,10 +129,10 @@ CREATE INDEX idx_notifications_user ON notifications(user_id, is_read);
 -- These are fictional academic demo records, not Supabase production data.
 
 INSERT INTO users (user_id, name, email, college, bio, skill_level, availability) VALUES
-(1, 'Aarav Sharma', 'aarav@chitkara.com', 'Chitkara University', 'Frontend developer interested in UI design.', 'Intermediate', 'Weekday evenings'),
-(2, 'Diya Verma', 'diya@chitkara.com', 'Chitkara University', 'Learning web development and databases.', 'Beginner', 'Weekends'),
-(3, 'Kabir Singh', 'kabir@chitkara.com', 'Chitkara University', 'Python and data science enthusiast.', 'Advanced', 'Flexible'),
-(4, 'Meera Kapoor', 'meera@chitkara.com', 'Chitkara University', 'Graphic designer learning programming.', 'Intermediate', 'Weekends');
+(1, 'Aarav Sharma', 'aarav@chitkara.edu.in', 'Chitkara University', 'Frontend developer interested in UI design.', 'Intermediate', 'Weekday evenings'),
+(2, 'Diya Verma', 'diya@chitkara.edu.in', 'Chitkara University', 'Learning web development and databases.', 'Beginner', 'Weekends'),
+(3, 'Kabir Singh', 'kabir@chitkara.edu.in', 'Chitkara University', 'Python and data science enthusiast.', 'Advanced', 'Flexible'),
+(4, 'Meera Kapoor', 'meera@chitkara.edu.in', 'Chitkara University', 'Graphic designer learning programming.', 'Intermediate', 'Weekends');
 
 INSERT INTO skills (skill_id, name) VALUES
 (1, 'HTML'),
