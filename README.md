@@ -163,7 +163,9 @@ Each procedure enforces ownership/status rules and raises a clear error
 | 19. Show Any Table | `showTable()` | `GenericDao.showTable` | any table (ResultSetMetaData) |
 
 Login is **email-only** (the schema has no password column). Register creates a new
-user with default `Beginner` / `Flexible`.
+user with default `Beginner` / `Flexible`. The start menu also offers
+**3. Demo User (Aarav Sharma)** — one keystroke auto-logs in as `aarav@chitkara.edu.in`
+and opens the menu directly (handy for live demos).
 
 ### Console output conventions
 
