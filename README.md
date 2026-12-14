@@ -150,7 +150,7 @@ Each procedure enforces ownership/status rules and raises a clear error
 | 6. Find Matches | `findMatches()` | `SkillDao` | `v_skill_matches`, `v_mutual_matches` |
 | 7. Browse Users | `userDao.printAllUsers` | `UserDao` | `v_user_profiles` |
 | 8. Send Request | `sendRequest()` | `RequestDao.send` | `rpc_send_request` + triggers |
-| 9. My Requests | `myRequests()` | `RequestDao` | `requests`, `rpc_respond_request`, `rpc_cancel_request` |
+| 9. My Requests | `myRequests()` | `RequestDao` | `requests JOIN users` (names), `rpc_respond_request`, `rpc_cancel_request` |
 | 10. Schedule Session | `scheduleSession()` | `SessionDao.schedule` | `rpc_schedule_session` + triggers |
 | 11. My Sessions | `mySessions()` | `SessionDao` | `v_session_details`, `rpc_complete_session`, `rpc_cancel_session` |
 | 12. Submit Review | `submitReview()` | `ReviewDao.submit` | `rpc_submit_review` + `trg_reviews_bi` |
@@ -164,6 +164,17 @@ Each procedure enforces ownership/status rules and raises a clear error
 
 Login is **email-only** (the schema has no password column). Register creates a new
 user with default `Beginner` / `Flexible`.
+
+### Console output conventions
+
+- People are shown **by name, not bare ids**: My Requests prints From/To names,
+  My Sessions prints `Name (id N)` for both participants, and the connection picker
+  (`App.printConnections()`, used by Schedule Session / Send Message / View Conversation)
+  prints `request 1 = Aarav Sharma (user id 1)`. Send Request lists all users first.
+  Ids are kept only where the user has to type one.
+- `GenericDao.showTable()` prints any table as a horizontal, fully aligned table with
+  **no truncation**: pass 1 measures each column's widest value, pass 2 prints header
+  and rows with `printf("%-" + width + "s")`. NULLs print as `NULL`.
 
 ## 6. Java Concepts Used
 
