@@ -13,7 +13,7 @@ rating-based leaderboard.
 
 | Component  | Technology                                   |
 |------------|----------------------------------------------|
-| Language   | Java (JDK 17+, plain `javac`/`java`)           |
+| Language   | Java (JDK 17+, plain `javac`/`java`)         |
 | Database   | MySQL 8.x                                    |
 | DB access  | JDBC (`mysql-connector-j` jar in `lib/`)     |
 | UI         | Console (`Scanner` + `System.out.printf`)    |
