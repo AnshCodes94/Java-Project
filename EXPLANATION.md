@@ -54,6 +54,8 @@ classes rows ko Java objects mein rakhti hain."
 
 - `main()`: `MysqlDataSource` se connection banata hai (root/ansh), saare DAO objects
   banata hai (sabko **ek hi connection** milta hai), phir login/register ka loop chalata hai.
+  Loop mein option **3. Demo User** bhi hai — `aarav@chitkara.edu.in` se auto-login
+  karke seedha menu khol deta hai (demo mein time bachta hai).
 - `login()`: sirf email poochta hai (DB mein password column hai hi nahi) →
   `userDao.getByEmail()` → user mila toh `me` variable mein store.
 - `register()`: name/email/college leta hai → `userDao.add()` → naya user ban jata hai
@@ -297,6 +299,7 @@ tabs (`\t`) fixed 8-char stops pe rukte hain isliye align nahi kar sakte.
 
 1. `run.bat` chalao → menu aayega.
 2. Login: `diya@chitkara.edu.in` (seed user, email-only).
+   (Jaldi demo karna ho toh start menu mein **3. Demo User** dabao — Aarav se auto-login.)
 3. **1. My Profile** → view se rating/skills dikhte hain.
 4. **6. Find Matches** → Diya↔Aarav (HTML), Diya↔Kabir (SQL).
 5. **11. My Sessions** → session 1 complete karo.
