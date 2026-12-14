@@ -2,6 +2,8 @@
 
 Yeh file padhke poora project kisi ko bhi easily explain kar sakte ho.
 Pehle 30-second summary, phir layer-by-layer detail, phir viva questions.
+**Har method ka detail chahiye toh `CODE_EXPLANATION.md` padho** — connectivity,
+file-connections, har function ka kaam aur "kyun hai", chhote JDK functions ki glossary.
 
 ---
 
