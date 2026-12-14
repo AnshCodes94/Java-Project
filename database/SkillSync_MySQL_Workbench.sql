@@ -1,7 +1,7 @@
 -- ================================================================
 -- SkillSync Database | MySQL 8.0
 -- ================================================================
-
+DROP DATABASE SkillSync;
 CREATE DATABASE IF NOT EXISTS SkillSync;
 USE SkillSync;
 
