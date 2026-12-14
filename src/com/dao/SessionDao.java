@@ -35,12 +35,13 @@ public class SessionDao {
             ps.setInt(1, userId);
             ps.setInt(2, userId);
             ResultSet rs = ps.executeQuery();
-            System.out.printf("%-5s %-15s %-20s %-20s %-11s %-20s %s%n",
+            System.out.printf("%-5s %-15s %-26s %-26s %-11s %-20s %s%n",
                     "ID", "Skill", "Requester", "Receiver", "Status", "Scheduled At", "Meeting Link");
             while (rs.next()) {
-                System.out.printf("%-5d %-15s %-20s %-20s %-11s %-20s %s%n",
+                System.out.printf("%-5d %-15s %-26s %-26s %-11s %-20s %s%n",
                         rs.getInt("session_id"), rs.getString("skill_name"),
-                        rs.getString("requester_name"), rs.getString("receiver_name"),
+                        rs.getString("requester_name") + " (id " + rs.getInt("requester_id") + ")",
+                        rs.getString("receiver_name") + " (id " + rs.getInt("receiver_id") + ")",
                         rs.getString("status"), rs.getString("scheduled_at"),
                         rs.getString("meeting_link"));
             }

@@ -209,7 +209,25 @@ public class App {
         skillDao.printMutualMatches(me.getUserId());
     }
 
+    // accepted connections ko naam + ids ke saath dikhata hai
+    static void printConnections() {
+        List<ConnectionRequest> requests = requestDao.getForUser(me.getUserId());
+        System.out.println("Your accepted connections:");
+        for (ConnectionRequest r : requests) {
+            if (r.getStatus().equals("accepted")) {
+                if (r.getRequesterId() == me.getUserId()) {
+                    System.out.println("  request " + r.getRequestId() + " = "
+                            + r.getReceiverName() + " (user id " + r.getReceiverId() + ")");
+                } else {
+                    System.out.println("  request " + r.getRequestId() + " = "
+                            + r.getRequesterName() + " (user id " + r.getRequesterId() + ")");
+                }
+            }
+        }
+    }
+
     static void sendRequest() {
+        userDao.printAllUsers();
         int receiverId = readInt("Enter user id to connect with: ");
         if (requestDao.send(me.getUserId(), receiverId)) {
             System.out.println("Request sent.");
@@ -223,16 +241,16 @@ public class App {
             return;
         }
 
-        System.out.printf("%-5s %-12s %-12s %-10s %s%n", "ID", "From(id)", "To(id)", "Status", "Date");
+        System.out.printf("%-5s %-20s %-20s %-10s %s%n", "ID", "From", "To", "Status", "Date");
         for (ConnectionRequest r : requests) {
-            System.out.printf("%-5d %-12d %-12d %-10s %s%n",
-                    r.getRequestId(), r.getRequesterId(), r.getReceiverId(), r.getStatus(), r.getCreatedAt());
+            System.out.printf("%-5d %-20s %-20s %-10s %s%n",
+                    r.getRequestId(), r.getRequesterName(), r.getReceiverName(), r.getStatus(), r.getCreatedAt());
         }
 
         System.out.print("Pending requests for you: ");
         for (ConnectionRequest r : requests) {
             if (r.getReceiverId() == me.getUserId() && r.getStatus().equals("pending")) {
-                System.out.print(r.getRequestId() + " ");
+                System.out.print(r.getRequestId() + " (from " + r.getRequesterName() + ") ");
             }
         }
         System.out.println();
@@ -256,14 +274,7 @@ public class App {
     }
 
     static void scheduleSession() {
-        List<ConnectionRequest> requests = requestDao.getForUser(me.getUserId());
-        System.out.print("Your accepted connections (request ids): ");
-        for (ConnectionRequest r : requests) {
-            if (r.getStatus().equals("accepted")) {
-                System.out.print(r.getRequestId() + " ");
-            }
-        }
-        System.out.println();
+        printConnections();
 
         List<Skill> skills = skillDao.getAll();
         System.out.println("Skills:");
@@ -351,6 +362,7 @@ public class App {
     }
 
     static void sendMessage() {
+        printConnections();
         int receiverId = readInt("Send message to user id: ");
         System.out.print("Message: ");
         String body = sc.nextLine();
@@ -360,6 +372,7 @@ public class App {
     }
 
     static void conversation() {
+        printConnections();
         int otherId = readInt("Conversation with user id: ");
         User other = userDao.getById(otherId);
         if (other == null) {
