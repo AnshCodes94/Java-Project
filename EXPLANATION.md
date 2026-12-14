@@ -332,4 +332,4 @@ DB-level validation ka proof milta hai.
 | `Unknown database 'skillsync'` | SQL file load nahi hui — `mysql -u root -p < database/SkillSync_MySQL_Workbench.sql` |
 | `You are not connected with this person yet` | Expected error — session sirf accepted connection pe banta hai |
 | `Only completed sessions can be reviewed` | Expected — pehle session complete karo |
-| `A request between these two users already exists` | Expected — duplicate trigger rokta hai |
+| `A request between these two users already exists` | Expected — duplicate request trigger rokta hai |
