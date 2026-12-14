@@ -1,16 +1,16 @@
-DROP DATABASE IF EXISTS SkillSync;
-CREATE DATABASE SkillSync;
+-- ================================================================
+-- SkillSync Database | MySQL 8.0
+-- ================================================================
+
+CREATE DATABASE IF NOT EXISTS SkillSync;
 USE SkillSync;
 
-CREATE USER IF NOT EXISTS 'skillsync'@'localhost' IDENTIFIED BY 'skillsync123';
-ALTER USER 'skillsync'@'localhost' IDENTIFIED BY 'skillsync123';
-GRANT SELECT, INSERT, UPDATE, DELETE, EXECUTE ON SkillSync.* TO 'skillsync'@'localhost';
+-- -------------------- 1. TABLES --------------------
 
 CREATE TABLE users (
     user_id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
     email VARCHAR(100) NOT NULL UNIQUE,
-    password_hash VARCHAR(255) NULL,
     college VARCHAR(100),
     bio VARCHAR(255),
     skill_level VARCHAR(20) NOT NULL DEFAULT 'Beginner',
@@ -116,17 +116,24 @@ CREATE TABLE notifications (
     CONSTRAINT fk_notifications_user FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
 );
 
+-- -------------------- 2. INDEXES --------------------
+
 CREATE INDEX idx_users_college ON users(college);
 CREATE INDEX idx_user_skills_skill_type ON user_skills(skill_id, skill_type);
 CREATE INDEX idx_sessions_scheduled_at ON sessions(scheduled_at);
 CREATE INDEX idx_messages_pair ON messages(sender_id, receiver_id, created_at);
 CREATE INDEX idx_notifications_user ON notifications(user_id, is_read);
 
-INSERT INTO users (user_id, name, email, password_hash, college, bio, skill_level, availability) VALUES
-(1, 'Aarav Sharma', 'aarav@example.com', 'OxYP56RXIkzckqnWo498wQ==:5663HkeZ3VEuK/XGpiGb3do6oGz8+2jjWmtS07jTZ4w=', 'Chitkara University', 'Frontend developer interested in UI design.', 'Intermediate', 'Weekday evenings'),
-(2, 'Diya Verma', 'diya@example.com', 'JLBIK1QBt88e7qcuZG/+Cw==:f97yGpziXveakMsQm3Oj5YEtVuwbpqcA24Xu3Ihgeoc=', 'Chitkara University', 'Learning web development and databases.', 'Beginner', 'Weekends'),
-(3, 'Kabir Singh', 'kabir@example.com', 'Sx7tBQvlGyuSHIgu54LrlA==:OJccf3S+x0Q0PA6UFvaMnqkJooEgcDjKCSVdc07jOKo=', 'Chitkara University', 'Python and data science enthusiast.', 'Advanced', 'Flexible'),
-(4, 'Meera Kapoor', 'meera@example.com', 'wAtaVeP8Iod3uTPlfVarSA==:/ii8aiaA7GsRp9W+OFKv+TZiRJXz8nLFan65KahJeX0=', 'Chitkara University', 'Graphic designer learning programming.', 'Intermediate', 'Weekends');
+
+-- -------------------- 2A. SAMPLE DATA --------------------
+-- Sample records for MySQL Workbench demonstrations and use-case queries.
+-- These are fictional academic demo records, not Supabase production data.
+
+INSERT INTO users (user_id, name, email, college, bio, skill_level, availability) VALUES
+(1, 'Aarav Sharma', 'aarav@example.com', 'Chitkara University', 'Frontend developer interested in UI design.', 'Intermediate', 'Weekday evenings'),
+(2, 'Diya Verma', 'diya@example.com', 'Chitkara University', 'Learning web development and databases.', 'Beginner', 'Weekends'),
+(3, 'Kabir Singh', 'kabir@example.com', 'Chitkara University', 'Python and data science enthusiast.', 'Advanced', 'Flexible'),
+(4, 'Meera Kapoor', 'meera@example.com', 'Chitkara University', 'Graphic designer learning programming.', 'Intermediate', 'Weekends');
 
 INSERT INTO skills (skill_id, name) VALUES
 (1, 'HTML'),
@@ -178,6 +185,10 @@ INSERT INTO notifications (notification_id, user_id, message, link, is_read) VAL
 (2, 2, 'Your HTML learning session is scheduled', '/sessions', FALSE),
 (3, 4, 'Your review was submitted successfully', '/reviews', TRUE);
 
+-- -------------------- END OF SAMPLE DATA --------------------
+
+-- -------------------- 3. FUNCTIONS --------------------
+
 DELIMITER $$
 
 CREATE FUNCTION fn_avg_rating(p_user_id INT)
@@ -205,6 +216,8 @@ BEGIN
        AND (r.requester_id = p_user_id OR r.receiver_id = p_user_id);
     RETURN v_count;
 END$$
+
+-- -------------------- 4. TRIGGERS --------------------
 
 CREATE TRIGGER trg_users_bi
 BEFORE INSERT ON users
@@ -328,6 +341,8 @@ END$$
 
 DELIMITER ;
 
+-- -------------------- 5. VIEWS --------------------
+
 CREATE OR REPLACE VIEW v_user_profiles AS
 SELECT
     u.user_id, u.name, u.college, u.bio, u.skill_level, u.availability,
@@ -399,6 +414,7 @@ SELECT
 FROM v_user_profiles AS p
 WHERE p.sessions_completed > 0 OR p.rating_avg IS NOT NULL;
 
+-- -------------------- 6. STORED PROCEDURES --------------------
 DELIMITER $$
 
 CREATE PROCEDURE rpc_add_skill(
@@ -409,6 +425,8 @@ CREATE PROCEDURE rpc_add_skill(
 BEGIN
     DECLARE v_skill_id INT DEFAULT NULL;
 
+    -- One user action may create a skill and link it to the user.
+    -- Keep both changes together so a failure does not leave partial data.
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
     BEGIN
         ROLLBACK;
@@ -608,38 +626,10 @@ BEGIN
      WHERE user_id = p_user_id AND is_read = FALSE;
 END$$
 
-CREATE PROCEDURE sp_cancel_missed_sessions(OUT p_cancelled INT)
-BEGIN
-    DECLARE v_done INT DEFAULT 0;
-    DECLARE v_session_id INT;
-    DECLARE v_request_id INT;
-    DECLARE cur_missed CURSOR FOR
-        SELECT session_id, request_id
-          FROM sessions
-         WHERE status = 'upcoming'
-           AND scheduled_at < NOW() - INTERVAL 1 DAY;
-    DECLARE CONTINUE HANDLER FOR NOT FOUND SET v_done = 1;
-
-    SET p_cancelled = 0;
-
-    OPEN cur_missed;
-    read_loop: LOOP
-        FETCH cur_missed INTO v_session_id, v_request_id;
-        IF v_done = 1 THEN
-            LEAVE read_loop;
-        END IF;
-
-        UPDATE sessions SET status = 'cancelled' WHERE session_id = v_session_id;
-
-        INSERT INTO notifications (user_id, message, link)
-        SELECT u.user_id, 'A session was cancelled because it was never completed', '/sessions'
-          FROM requests r
-          JOIN users u ON u.user_id IN (r.requester_id, r.receiver_id)
-         WHERE r.request_id = v_request_id;
-
-        SET p_cancelled = p_cancelled + 1;
-    END LOOP;
-    CLOSE cur_missed;
-END$$
-
 DELIMITER ;
+
+-- A transaction and error handler are used in rpc_add_skill because creating
+-- a skill and linking it to a user form one logical operation. A cursor is not
+-- added because the current SkillSync features do not require row-by-row processing.
+
+-- End of SkillSync database schema.

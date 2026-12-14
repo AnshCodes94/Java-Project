@@ -19,7 +19,6 @@ public class UserDao {
                 rs.getInt("user_id"),
                 rs.getString("name"),
                 rs.getString("email"),
-                rs.getString("password_hash"),
                 rs.getString("college"),
                 rs.getString("bio"),
                 rs.getString("skill_level"),
@@ -57,15 +56,14 @@ public class UserDao {
     public User add(User user) {
         try {
             PreparedStatement ps = connection.prepareStatement(
-                    "INSERT INTO users (name, email, password_hash, college, bio, skill_level, availability) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                    "INSERT INTO users (name, email, college, bio, skill_level, availability) VALUES (?, ?, ?, ?, ?, ?)",
                     Statement.RETURN_GENERATED_KEYS);
             ps.setString(1, user.getName());
             ps.setString(2, user.getEmail());
-            ps.setString(3, user.getPasswordHash());
-            ps.setString(4, user.getCollege());
-            ps.setString(5, user.getBio());
-            ps.setString(6, user.getSkillLevel());
-            ps.setString(7, user.getAvailability());
+            ps.setString(3, user.getCollege());
+            ps.setString(4, user.getBio());
+            ps.setString(5, user.getSkillLevel());
+            ps.setString(6, user.getAvailability());
             int rows = ps.executeUpdate();
             if (rows == 1) {
                 ResultSet keys = ps.getGeneratedKeys();

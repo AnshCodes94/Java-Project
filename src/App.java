@@ -15,7 +15,6 @@ import com.model.Notification;
 import com.model.Skill;
 import com.model.User;
 import com.mysql.cj.jdbc.MysqlDataSource;
-import com.util.PasswordUtil;
 
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -31,8 +30,8 @@ public class App {
     public static void main(String[] args) {
         MysqlDataSource ds = new MysqlDataSource();
         ds.setDatabaseName("SkillSync");
-        ds.setUser("skillsync");
-        ds.setPassword("skillsync123");
+        ds.setUser("root");
+        ds.setPassword("ansh");
         ds.setUrl("jdbc:mysql://localhost:3306/SkillSync?useSSL=false&allowPublicKeyRetrieval=true");
 
         try (Connection connection = ds.getConnection()) {
@@ -82,12 +81,10 @@ public class App {
         String name = sc.nextLine().trim();
         System.out.print("Email: ");
         String email = sc.nextLine().trim();
-        System.out.print("Password: ");
-        String password = sc.nextLine();
         System.out.print("College: ");
         String college = sc.nextLine().trim();
 
-        User user = new User(0, name, email, PasswordUtil.hash(password), college, "", "Beginner", "Flexible");
+        User user = new User(0, name, email, college, "", "Beginner", "Flexible");
         User added = userDao.add(user);
         if (added != null) {
             System.out.println("Registered successfully! Your user id is " + added.getUserId() + ". Please login.");
@@ -99,15 +96,13 @@ public class App {
     static User login(UserDao userDao) {
         System.out.print("Email: ");
         String email = sc.nextLine().trim();
-        System.out.print("Password: ");
-        String password = sc.nextLine();
 
         User user = userDao.getByEmail(email);
-        if (user != null && PasswordUtil.verify(password, user.getPasswordHash())) {
+        if (user != null) {
             System.out.println("Welcome, " + user.getName() + "!");
             return user;
         }
-        System.out.println("Invalid email or password.");
+        System.out.println("No account found with this email. Please register first.");
         return null;
     }
 
