@@ -60,6 +60,12 @@ classes rows ko Java objects mein rakhti hain."
   (default level Beginner, availability Flexible).
 - `menu()`: `while(true)` + `switch` — **har option ka apna chhota method** hai.
 - Har method ka pattern same: **input lo → DAO call karo → result print karo**.
+- `printConnections()`: chhota helper jo accepted connections ko
+  `request 1 = Aarav Sharma (user id 1)` format mein dikhata hai — Schedule Session,
+  Send Message aur View Conversation teeno isko call karte hain, taaki id ke saath
+  naam bhi dikhe. Send Request pehle `printAllUsers()` se poori user list dikhata hai.
+- Lists mein **naam dikhte hain, nangi id nahi**: My Requests mein From/To naam,
+  My Sessions mein `Name (id N)`. Id sirf wahan hai jahan user ko type karni hai.
 - `readInt()`: helper — number parse karta hai, galat input pe -1 deta hai (crash nahi hota).
 - Connection **try-with-resources** mein hai — program band hote hi automatically close.
 
@@ -68,6 +74,9 @@ classes rows ko Java objects mein rakhti hain."
 Example `User.java` = `users` table ka ek row:
 - private fields (`userId`, `name`, `email`, ...)
 - constructor, getters/setters, `toString()`
+
+`ConnectionRequest.java` mein do extra fields hain — `requesterName`, `receiverName` —
+jo table mein nahi, balki `users` ke JOIN se aate hain (naam dikhane ke liye).
 
 **Kyun?** ResultSet se row padhke object banate hain, phir list mein rakhke
 aasaani se print/pass kar sakte hain. Isse code organized rehta hai.
@@ -80,6 +89,8 @@ Har DAO ka constructor `Connection` leta hai. Do tarah ke methods:
    - `UserDao.getByEmail()` → `SELECT * FROM users WHERE email = ?`
    - `UserDao.add()` → INSERT + `RETURN_GENERATED_KEYS` se naya `user_id` milta hai
    - `MessageDao.getConversation()` → dono direction ke messages SELECT
+   - `RequestDao.getForUser()` → `requests` ko `users` se **do baar JOIN** karta hai
+     (requester ka naam, receiver ka naam) taaki list mein id ki jagah naam dikhe
 2. **Procedure calls** → `CallableStatement`:
    - `RequestDao.send()` → `{call rpc_send_request(?, ?)}`
    - `SessionDao.schedule()` → `{call rpc_schedule_session(?, ?, ?, ?)}`
@@ -90,7 +101,11 @@ Har DAO ka constructor `Connection` leta hai. Do tarah ke methods:
 views pe SELECT karke `printf` se table format mein print karte hain.
 
 **`GenericDao`** (mock project se same idea):
-- `showTable(tableName)` → `ResultSetMetaData` se columns padhke koi bhi table print.
+- `showTable(tableName)` → koi bhi table horizontal, aligned, poore data ke saath print.
+  Do pass: pehle query se har column ki sabse lambi value naapo (`Math.max`),
+  phir doosri query se header/rows ko `printf("%-" + width + "s")` se chhapo.
+  NULL `NULL` dikhta hai. Naapna isliye zaroori hai ki fix width mein lambi value
+  ya cut hoti ya agle column ko dhakka deti.
 - `performTransaction(list)` → multiple SQL ek transaction mein (commit/rollback).
 
 ---
@@ -263,6 +278,19 @@ ke hisaab se code banaya hai.
 A: Har DAO method try-catch mein hai — SQLException ka message print karke
 null/false return karta hai, menu chalta rehta hai.
 
+**Q: Lists mein id ki jagah naam kaise aate hain?**
+A: `RequestDao.getForUser()` `requests` ko `users` se do baar JOIN karta hai
+(requester + receiver ke naam). Sessions wala view (`v_session_details`) pehle se
+naam deta hai, usme `Name (id N)` format add kiya. `App.printConnections()` accepted
+connections ko `request 1 = Aarav Sharma (user id 1)` dikhata hai. Id sirf wahan
+rehti hai jahan user ko input mein type karni hai.
+
+**Q: Show Any Table ke columns align kaise hote hain, bina data cut kiye?**
+A: Do pass — pehli query mein har column ki sabse lambi value ki width naapte hain
+(`Math.max`), doosri query mein header aur rows ko `printf("%-" + width + "s")` se
+print karte hain. Fix width (`%-20s`) mein lambi value cut hoti ya misalign hoti;
+tabs (`\t`) fixed 8-char stops pe rukte hain isliye align nahi kar sakte.
+
 ---
 
 ## 7. Practical Demo Script (order mein dikhao)
@@ -273,7 +301,8 @@ null/false return karta hai, menu chalta rehta hai.
 4. **6. Find Matches** → Diya↔Aarav (HTML), Diya↔Kabir (SQL).
 5. **11. My Sessions** → session 1 complete karo.
 6. **12. Submit Review** → session 1, reviewee 1 (Aarav), rating 5.
-   (Trigger validate karta hai: completed session + sahi do users.)
+   (Sessions table mein `Aarav Sharma (id 1)` dikhta hai, isliye reviewee id aasaani se milti hai.
+   Trigger validate karta hai: completed session + sahi do users.)
 7. **15. Send Message** → user 1 ko message; **16. View Conversation** mein dikhega.
 8. **17. Notifications** → triggers ke banaye alerts dikhao, mark read.
 9. **18. Leaderboard** → Aarav top pe (5.0 rating).
