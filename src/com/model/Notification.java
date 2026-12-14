@@ -8,7 +8,8 @@ public class Notification {
     private boolean isRead;
     private String createdAt;
 
-    public Notification() {}
+    public Notification() {
+    }
 
     public Notification(int notificationId, int userId, String message, String link, boolean isRead, String createdAt) {
         this.notificationId = notificationId;
@@ -19,18 +20,53 @@ public class Notification {
         this.createdAt = createdAt;
     }
 
-    public int getNotificationId() { return notificationId; }
-    public void setNotificationId(int notificationId) { this.notificationId = notificationId; }
-    public int getUserId() { return userId; }
-    public void setUserId(int userId) { this.userId = userId; }
-    public String getMessage() { return message; }
-    public void setMessage(String message) { this.message = message; }
-    public String getLink() { return link; }
-    public void setLink(String link) { this.link = link; }
-    public boolean isRead() { return isRead; }
-    public void setRead(boolean read) { isRead = read; }
-    public String getCreatedAt() { return createdAt; }
-    public void setCreatedAt(String createdAt) { this.createdAt = createdAt; }
+    public int getNotificationId() {
+        return notificationId;
+    }
+
+    public void setNotificationId(int notificationId) {
+        this.notificationId = notificationId;
+    }
+
+    public int getUserId() {
+        return userId;
+    }
+
+    public void setUserId(int userId) {
+        this.userId = userId;
+    }
+
+    public String getMessage() {
+        return message;
+    }
+
+    public void setMessage(String message) {
+        this.message = message;
+    }
+
+    public String getLink() {
+        return link;
+    }
+
+    public void setLink(String link) {
+        this.link = link;
+    }
+
+    public boolean isRead() {
+        return isRead;
+    }
+
+    public void setRead(boolean read) {
+        isRead = read;
+    }
+
+    public String getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(String createdAt) {
+        this.createdAt = createdAt;
+    }
 
     public String toString() {
         return "{notificationId = " + notificationId + ", message = " + message
