@@ -317,7 +317,7 @@ tabs (`\t`) fixed 8-char stops pe rukte hain isliye align nahi kar sakte.
 12. MySQL Workbench kholke `SELECT * FROM notifications;` dikhao — proof ki
     notification DB trigger ne banaya, Java ne nahi.
 
-**Galat action bhi dikhao (negative test):** khud ko request bhejo (id apna hi) →
+**Galat action bhi dikhao:** khud ko request bhejo (id apna hi) →
 trigger error dega: "A user cannot send a request to themselves". Yeh dikhane se
 DB-level validation ka proof milta hai.
 
