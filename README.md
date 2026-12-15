@@ -4,8 +4,7 @@ A pure **Java + MySQL (JDBC)** console application where students can teach and 
 skills from each other: find skill matches, send connection requests, schedule learning
 sessions, submit reviews, track learning plans, chat with connections, and climb a
 rating-based leaderboard.
-
-**No frameworks. No React. No HTTP server.** Everything runs in the VS Code terminal.
+Everything runs in the VS Code terminal.
 
 ---
 
