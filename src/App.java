@@ -122,16 +122,16 @@ public class App {
     static void menu() {
         while (true) {
             System.out.println("\n---------- SkillSync Menu (" + me.getName() + ") ----------");
-            System.out.println("1. My Profile            2. Update Profile");
-            System.out.println("3. My Skills             4. Add Skill");
-            System.out.println("5. Remove Skill          6. Find Matches");
-            System.out.println("7. Browse Users          8. Send Connection Request");
-            System.out.println("9. My Requests           10. Schedule Session");
+            System.out.println(" 1. My Profile           2. Update Profile");
+            System.out.println(" 3. My Skills            4. Add Skill");
+            System.out.println(" 5. Remove Skill         6. Find Matches");
+            System.out.println(" 7. Browse Users         8. Send Connection Request");
+            System.out.println(" 9. My Requests          10. Schedule Session");
             System.out.println("11. My Sessions          12. Submit Review");
             System.out.println("13. My Reviews           14. Learning Plan");
             System.out.println("15. Send Message         16. View Conversation");
             System.out.println("17. Notifications        18. Leaderboard");
-            System.out.println("19. Show Any Table       0. Logout");
+            System.out.println("19. Show Any Table        0. Logout");
             int choice = readInt("Enter your choice: ");
 
             switch (choice) {
