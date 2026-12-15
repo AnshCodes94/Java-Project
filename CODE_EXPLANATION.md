@@ -1,8 +1,10 @@
 # SkillSync — Code Explanation (Har File, Har Method, Hinglish)
 
+
 Yeh file **poore code ka detail walkthrough** hai: connectivity kaise hai, files aapas
 mein kaise judti hain, har method kya karta hai aur wahan kyun hai, aur chhote se
 chhota JDK function kya kaam karta hai.
+
 
 - `EXPLANATION.md` = quick summary + viva Q&A (pehle woh padho)
 - `CODE_EXPLANATION.md` = yeh file, poori detail (code khol ke saath padho)
