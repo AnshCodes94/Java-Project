@@ -49,7 +49,6 @@ public class LearningPlan {
     }
 
     public String toString() {
-        return "{planId = " + planId + ", userId = " + userId
-                + ", title = " + title + ", createdAt = " + createdAt + "}";
+        return "{planId = " + planId + ", userId = " + userId + ", title = " + title + ", createdAt = " + createdAt + "}";
     }
 }
