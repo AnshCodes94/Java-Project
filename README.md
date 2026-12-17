@@ -113,30 +113,6 @@ emails, skill levels, statuses, ratings (1–5), and non-empty messages.
 - `fn_avg_rating(user_id)` — average rating received by a user.
 - `fn_sessions_completed(user_id)` — count of completed sessions involving the user.
 
-### 4.4 Triggers (7)
-
-| Trigger            | When | What it does |
-|--------------------|------|--------------|
-| `trg_users_bi`     | before insert on users | lowercases/trims email |
-| `trg_requests_bi`  | before insert on requests | blocks self-requests and duplicate pairs |
-| `trg_sessions_bi`  | before insert on sessions | only accepted connections; auto-generates a Jitsi meeting link if none given |
-| `trg_reviews_bi`   | before insert on reviews | only completed sessions; reviewer/reviewee must be the session's two users |
-| `trg_requests_ai`  | after insert on requests | notifies the receiver |
-| `trg_requests_au`  | after update on requests | notifies the requester on accept/reject |
-| `trg_sessions_ai`  | after insert on sessions | notifies both users about the new session |
-
-### 4.5 Stored Procedures (14, all `rpc_*`)
-
-`rpc_add_skill` (transactional: creates skill if new + links it, rolls back on error),
-`rpc_remove_skill`, `rpc_send_request`, `rpc_respond_request`, `rpc_cancel_request`,
-`rpc_schedule_session`, `rpc_complete_session`, `rpc_cancel_session`,
-`rpc_submit_review`, `rpc_add_milestone` (auto-creates a plan if none exists),
-`rpc_toggle_milestone`, `rpc_remove_milestone`, `rpc_send_message`
-(only accepted connections), `rpc_mark_notifications_read`.
-
-Each procedure enforces ownership/status rules and raises a clear error
-(`SIGNAL SQLSTATE '45000'`) that the app prints to the user.
-
 ## 5. Features → Code → DB Mapping
 
 | Menu option | App method | DAO method | DB object used |
