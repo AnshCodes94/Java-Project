@@ -28,9 +28,6 @@ Java Project/
 ├── CODE_EXPLANATION.md            # Hinglish method-by-method code walkthrough
 ├── lib/
 │   └── mysql-connector-j-26.10.0.jar   # MySQL JDBC driver
-├── database/
-│   ├── SkillSync_MySQL_Workbench.sql   # full schema + seed data + DB logic
-│   └── SkillSync_MySQL_ER_Diagram.png  # ER diagram of the schema
 ├── src/
 │   ├── App.java                   # main class: menus, input/output, flow
 │   └── com/
