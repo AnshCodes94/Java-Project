@@ -24,8 +24,6 @@ Everything runs in the VS Code terminal.
 Java Project/
 ├── run.bat                        # one-click compile + run
 ├── README.md                      # setup + full project analysis
-├── EXPLANATION.md                 # Hinglish study guide + viva Q&A
-├── CODE_EXPLANATION.md            # Hinglish method-by-method code walkthrough
 ├── lib/
 │   └── mysql-connector-j-26.10.0.jar   # MySQL JDBC driver
 ├── src/
