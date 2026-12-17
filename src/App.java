@@ -1,4 +1,4 @@
-import com.dao.GenericDao;
+import com.dao.ShowTablesDao;
 import com.dao.LearningPlanDao;
 import com.dao.MessageDao;
 import com.dao.NotificationDao;
@@ -31,7 +31,7 @@ public class App {
     static LearningPlanDao planDao;
     static MessageDao messageDao;
     static NotificationDao notificationDao;
-    static GenericDao genericDao;
+    static ShowTablesDao showTablesDao;
 
     static User me; // abhi logged-in user
     public static void main(String[] args) {
@@ -50,7 +50,7 @@ public class App {
             planDao = new LearningPlanDao(connection);
             messageDao = new MessageDao(connection);
             notificationDao = new NotificationDao(connection);
-            genericDao = new GenericDao(connection);
+            showTablesDao = new ShowTablesDao(connection);
 
             System.out.println("==============================================");
             System.out.println("   SkillSync - Skill Exchange (Console App)   ");
@@ -415,7 +415,7 @@ public class App {
 
     static void showTable() {
         System.out.print("Enter table name: ");
-        genericDao.showTable(sc.nextLine().trim());
+        showTablesDao.showTable(sc.nextLine().trim());
     }
 
     static int readInt(String prompt) {

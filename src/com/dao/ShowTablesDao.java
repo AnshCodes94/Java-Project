@@ -7,10 +7,10 @@ import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import java.util.*;
 
-public class GenericDao {
+public class ShowTablesDao {
     Connection connection;
 
-    public GenericDao(Connection connection) {
+    public ShowTablesDao(Connection connection) {
         this.connection = connection;
     }
 
